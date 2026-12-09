@@ -14,6 +14,12 @@
 
 ## 运行方式
 
+请先启动 MySQL 与 Redis，并在当前终端设置数据库密码（不要写入代码）：
+
+```powershell
+$env:DB_PASSWORD="你的数据库密码"
+```
+
 在项目根目录执行：
 
 ```bash
@@ -21,7 +27,7 @@ mvn clean package -DskipTests
 java -jar target\damai0213zjq-0.0.1-SNAPSHOT.jar
 ```
 
-也可以直接使用 IDE 运行 `Damai0213zjqApplication` 启动类。
+也可以直接使用 IDE 运行 `Damai0213zjqApplication` 启动类（同样需要配置 `DB_PASSWORD` 环境变量）。
 
 ## 访问地址
 
@@ -43,4 +49,4 @@ java -jar target\damai0213zjq-0.0.1-SNAPSHOT.jar
 - 数据库名：`digital_blindbox`
 - 初始化脚本：`sql/blindbox_init.sql`
 
-首次运行前请先创建并导入该脚本；并在 `src/main/resources/application.properties` 中按本机环境修改 MySQL、Redis 的连接配置。
+首次运行前请先创建并导入该脚本。数据库密码通过环境变量 `DB_PASSWORD` 提供，连接参数可使用 `DB_URL`、`DB_USERNAME` 覆盖；示例见 `src/main/resources/application-example.properties`。Redis 默认连接 `localhost:6379`。
