@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0a09"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <g stroke="#22d3ee" stroke-width="2" opacity="0.25">
+    <path d="M40 320 L360 320 M40 340 L360 340"/>
+  </g>
+  <path d="M78 250 Q110 190 160 185 L240 185 Q288 190 322 250 Z" fill="url(#car)"/>
+  <path d="M140 196 L176 196 L176 236 L118 236 Z" fill="#0f172a" opacity="0.75"/>
+  <path d="M196 196 L232 196 L258 236 L196 236 Z" fill="#0f172a" opacity="0.75"/>
+  <circle cx="140" cy="262" r="30" fill="#0f172a" stroke="#a3e635" stroke-width="6"/>
+  <circle cx="262" cy="262" r="30" fill="#0f172a" stroke="#a3e635" stroke-width="6"/>
+  <path d="M60 290 Q200 270 340 290" stroke="#67e8f9" stroke-width="4" fill="none" opacity="0.6"/>
+  <text x="200" y="368" text-anchor="middle" fill="#cffafe" font-size="22" font-weight="700" font-family="Microsoft YaHei, sans-serif">悬浮跑车</text>
+</svg>

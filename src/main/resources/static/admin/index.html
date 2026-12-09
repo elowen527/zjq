@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数码潮玩盲盒 · 管理端</title>
+  <link rel="stylesheet" href="/lib/element-plus.css">
+  <style>
+    [v-cloak] { display: none; }
+    * { box-sizing: border-box; }
+    html, body, #app { height: 100%; margin: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: #f1f5f9; color: #1e293b;
+    }
+    .login-wrap {
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 20% 15%, #312e81 0, #0f172a 45%, #020617 100%);
+    }
+    .login-card {
+      width: 400px; background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px; padding: 36px 34px;
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.5);
+    }
+    .login-card h1 {
+      margin: 0 0 6px; font-size: 24px;
+      background: linear-gradient(90deg, #0891b2, #65a30d);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .login-card p { margin: 0 0 26px; color: #64748b; font-size: 13px; }
+    .login-tip { margin-top: 16px; font-size: 12px; color: #94a3b8; text-align: center; }
+    .layout { height: 100%; }
+    .aside {
+      background: linear-gradient(180deg, #0f172a, #111827);
+      color: #cbd5e1; display: flex; flex-direction: column;
+    }
+    .logo {
+      height: 68px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; letter-spacing: 1px;
+      color: #a3e635; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .aside .el-menu { border-right: none; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px;
+    }
+    .header .title { font-size: 17px; font-weight: 700; }
+    .header .right { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .main { padding: 24px; }
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: #fff; border-radius: 16px; padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      border-left: 5px solid #0891b2;
+    }
+    .stat-card:nth-child(2) { border-left-color: #65a30d; }
+    .stat-card:nth-child(3) { border-left-color: #d97706; }
+    .stat-card:nth-child(4) { border-left-color: #db2777; }
+    .stat-card .num { font-size: 30px; font-weight: 800; margin-top: 8px; }
+    .stat-card .label { color: #64748b; font-size: 13px; }
+    .panel {
+      background: #fff; border-radius: 16px; padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-bottom: 16px;
+    }
+    .toolbar .left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pager { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .thumb { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; display: block; }
+    .cover-preview { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+    .uploader {
+      width: 100%; border: 1px dashed #cbd5e1; border-radius: 10px;
+      padding: 10px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; background: #f8fafc;
+    }
+    .upload-placeholder { color: #94a3b8; font-size: 13px; padding: 40px 0; }
+    .welcome {
+      background: linear-gradient(120deg, #0e7490, #4d7c0f);
+      color: #fff; border-radius: 16px; padding: 24px 28px;
+    }
+    .welcome h2 { margin: 0 0 8px; }
+    .welcome p { margin: 0; opacity: 0.86; font-size: 13px; }
+    @media (max-width: 900px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* ===== 主题升级 v2 ===== */
+    :root {
+      --bb-bg-0: #050914;
+      --bb-bg-1: #0b1224;
+      --bb-text: #e6edf7;
+      --bb-muted: #94a3b8;
+      --bb-cyan: #22d3ee;
+      --bb-lime: #a3e635;
+      --bb-pink: #f472b6;
+      --bb-orange: #fb923c;
+      --bb-line: rgba(148, 163, 184, 0.16);
+      --bb-glass: rgba(8, 12, 24, 0.55);
+      --bb-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    }
+    html, body { background: var(--bb-bg-0); }
+    body {
+      background:
+        radial-gradient(1200px 700px at 12% -8%, rgba(34, 211, 238, 0.16), transparent 60%),
+        radial-gradient(900px 600px at 88% 0%, rgba(244, 114, 182, 0.14), transparent 62%),
+        radial-gradient(1000px 700px at 50% 110%, rgba(163, 230, 53, 0.10), transparent 60%),
+        linear-gradient(180deg, var(--bb-bg-0) 0%, var(--bb-bg-1) 60%, var(--bb-bg-0) 100%);
+      background-attachment: fixed;
+      color: var(--bb-text);
+    }
+
+    /* 氛围层 */
+    .bb-ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bb-ambient .bb-orb {
+      position: absolute; display: block; border-radius: 50%;
+      filter: blur(64px); opacity: 0.5; will-change: transform;
+    }
+    .bb-orb--cyan {
+      width: 440px; height: 440px; left: -8%; top: -12%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.55), transparent 70%);
+      animation: bb-orb-a 18s ease-in-out infinite;
+    }
+    .bb-orb--pink {
+      width: 400px; height: 400px; right: -10%; top: 8%;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.5), transparent 70%);
+      animation: bb-orb-b 22s ease-in-out infinite;
+    }
+    .bb-orb--lime {
+      width: 480px; height: 480px; left: 28%; bottom: -22%;
+      background: radial-gradient(circle, rgba(163, 230, 53, 0.42), transparent 70%);
+      animation: bb-orb-c 26s ease-in-out infinite;
+    }
+    .bb-ambient .bb-grid {
+      position: absolute; inset: -20%;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9), transparent 72%);
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9), transparent 72%);
+      opacity: 0.55;
+    }
+    @keyframes bb-orb-a {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(70px, 46px, 0) scale(1.12); }
+    }
+    @keyframes bb-orb-b {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+      50% { transform: translate3d(-64px, 58px, 0) scale(0.94); }
+    }
+    @keyframes bb-orb-c {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(48px, -56px, 0) scale(1.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bb-ambient .bb-orb { animation: none !important; }
+      .stat-card { transition: none !important; }
+    }
+    .layout { position: relative; z-index: 1; }
+
+    /* 登录页 */
+    .login-wrap { position: relative; z-index: 1; }
+    .login-card {
+      background: linear-gradient(160deg, rgba(23, 32, 54, 0.86), rgba(8, 12, 24, 0.84));
+      border: 1px solid var(--bb-line);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 40px 90px rgba(2, 6, 23, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--bb-text);
+    }
+    .login-card h1 {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .login-card p { color: var(--bb-muted); }
+    .login-tip { color: var(--bb-muted); }
+
+    /* 侧边栏 */
+    .aside {
+      background: var(--bb-glass);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--bb-line);
+      color: #cbd5e1;
+    }
+    .logo {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      border-bottom: 1px solid var(--bb-line);
+    }
+    .aside .el-menu {
+      background: transparent;
+      border-right: none;
+      --el-menu-bg-color: transparent !important;
+      --el-menu-text-color: #cbd5e1 !important;
+      --el-menu-hover-bg-color: rgba(148, 163, 184, 0.14) !important;
+      --el-menu-active-color: var(--bb-cyan) !important;
+    }
+    .aside .el-menu-item { position: relative; transition: background 0.2s ease, color 0.2s ease; }
+    .aside .el-menu-item:hover { background: rgba(148, 163, 184, 0.14); }
+    .aside .el-menu-item.is-active {
+      background: rgba(34, 211, 238, 0.10);
+      color: var(--bb-cyan) !important;
+      font-weight: 600;
+    }
+    .aside .el-menu-item.is-active::before {
+      content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, var(--bb-cyan), var(--bb-lime));
+    }
+    .aside .el-menu-item.is-active span {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* 顶栏 */
+    .header {
+      background: var(--bb-glass);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--bb-line);
+      color: var(--bb-text);
+    }
+    .header .title { color: var(--bb-text); }
+    .header .right { color: var(--bb-muted); }
+    .header .right .el-button {
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid var(--bb-line);
+      border-radius: 10px;
+      color: #cbd5e1;
+      padding: 7px 14px;
+      height: auto;
+    }
+    .header .right .el-button:hover {
+      background: rgba(148, 163, 184, 0.18);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--bb-text);
+    }
+    .main { background: transparent; color: var(--bb-text); }
+
+    /* 看板 */
+    .stat-card,
+    .stat-card:nth-child(2),
+    .stat-card:nth-child(3),
+    .stat-card:nth-child(4) {
+      --bb-accent: var(--bb-cyan);
+      position: relative; overflow: hidden;
+      border: 1px solid var(--bb-line);
+      border-left: 1px solid var(--bb-line);
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(23, 32, 54, 0.72), rgba(8, 12, 24, 0.66));
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--bb-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .stat-card:nth-child(2) { --bb-accent: var(--bb-lime); }
+    .stat-card:nth-child(3) { --bb-accent: var(--bb-orange); }
+    .stat-card:nth-child(4) { --bb-accent: var(--bb-pink); }
+    .stat-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, var(--bb-accent), transparent 85%);
+    }
+    .stat-card .num {
+      background: linear-gradient(90deg, var(--bb-accent), var(--bb-text));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-card .label { color: var(--bb-muted); }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 30px 70px rgba(2, 6, 23, 0.6), 0 0 30px rgba(34, 211, 238, 0.16);
+    }
+
+    /* 玻璃面板 */
+    .panel {
+      background: linear-gradient(165deg, rgba(19, 27, 46, 0.78), rgba(8, 12, 24, 0.72));
+      border: 1px solid var(--bb-line);
+      border-radius: 18px;
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--bb-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: var(--bb-text);
+    }
+    .panel h3 { color: var(--bb-text); }
+    .toolbar { color: var(--bb-text); }
+    .welcome {
+      background: linear-gradient(120deg, rgba(14, 116, 144, 0.72), rgba(77, 124, 15, 0.58));
+      border: 1px solid var(--bb-line);
+      box-shadow: var(--bb-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 表格 */
+    .el-table {
+      --el-table-bg-color: transparent;
+      --el-table-tr-bg-color: transparent;
+      --el-table-header-bg-color: rgba(15, 23, 42, 0.62);
+      --el-table-border-color: rgba(148, 163, 184, 0.14);
+      --el-table-text-color: #e6edf7;
+      --el-table-header-text-color: #94a3b8;
+      --el-table-row-hover-bg-color: rgba(34, 211, 238, 0.07);
+      --el-table-expanded-cell-bg-color: transparent;
+      --el-table-current-row-bg-color: rgba(34, 211, 238, 0.10);
+      background: transparent;
+      color: var(--bb-text);
+    }
+    .el-table th.el-table__cell,
+    .el-table td.el-table__cell { background: transparent; }
+    .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .el-table::before,
+    .el-table__inner-wrapper::before { display: none; }
+    .el-table__empty-text { color: var(--bb-muted); }
+    .el-table .el-table-fixed-column--left,
+    .el-table .el-table-fixed-column--right { background: rgba(10, 16, 30, 0.94) !important; }
+    .thumb { border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(148, 163, 184, 0.08); }
+
+    /* 弹窗 / 表单 */
+    .el-overlay {
+      background: rgba(3, 7, 16, 0.72);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .el-dialog {
+      background: linear-gradient(165deg, rgba(21, 30, 52, 0.92), rgba(8, 12, 24, 0.94));
+      border: 1px solid var(--bb-line);
+      border-radius: 20px;
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 40px 100px rgba(2, 6, 23, 0.75);
+    }
+    .el-dialog__title { color: var(--bb-text); }
+    .el-dialog__body { color: #cbd5e1; }
+    .el-dialog__headerbtn .el-dialog__close { color: var(--bb-muted); }
+    .el-form-item__label { color: #cbd5e1; }
+    .el-input__wrapper,
+    .el-textarea__inner,
+    .el-select__wrapper {
+      background-color: rgba(15, 23, 42, 0.66);
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.20) inset;
+      color: var(--bb-text);
+    }
+    .el-input__wrapper.is-focus,
+    .el-select__wrapper.is-focused,
+    .el-textarea__inner:focus {
+      box-shadow: 0 0 0 1px var(--bb-cyan) inset, 0 0 16px rgba(34, 211, 238, 0.25);
+    }
+    .el-input__inner,
+    .el-textarea__inner { color: var(--bb-text); }
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder,
+    .el-select__placeholder { color: #64748b; }
+    .el-input-number__decrease,
+    .el-input-number__increase {
+      background: rgba(148, 163, 184, 0.10);
+      border-color: var(--bb-line);
+      color: #cbd5e1;
+    }
+    .el-select-dropdown {
+      background: rgba(12, 18, 34, 0.96);
+      border: 1px solid var(--bb-line);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.6);
+    }
+    .el-select-dropdown__item { color: #cbd5e1; }
+    .el-select-dropdown__item.is-hovering { background: rgba(148, 163, 184, 0.14); }
+    .el-select-dropdown__item.is-selected { color: var(--bb-cyan); }
+    .el-popper.is-light > .el-popper__arrow::before {
+      background: rgba(12, 18, 34, 0.96);
+      border-color: var(--bb-line);
+    }
+    .el-form-item__error { color: #fda4af; }
+
+    /* 分页 / 标签 / 按钮 / 提示 */
+    .el-pagination {
+      --el-pagination-bg-color: transparent;
+      --el-pagination-text-color: #cbd5e1;
+      --el-pagination-button-bg-color: rgba(148, 163, 184, 0.12);
+      --el-pagination-button-color: #cbd5e1;
+      --el-pagination-hover-color: var(--bb-cyan);
+      color: var(--bb-muted);
+    }
+    .el-pagination__total { color: var(--bb-muted); }
+    .el-pagination.is-background .el-pager li {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+    .el-pagination.is-background .el-pager li.is-active {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      color: #04121a;
+      font-weight: 700;
+    }
+    .el-pagination.is-background .btn-prev,
+    .el-pagination.is-background .btn-next {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+    .el-pagination .btn-prev,
+    .el-pagination .btn-next,
+    .el-pagination .el-pager li {
+      background-color: rgba(15, 23, 42, .6) !important;
+      border: 1px solid rgba(148, 163, 184, .2);
+      color: #cbd5e1 !important;
+    }
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+      background-color: rgba(15, 23, 42, .35) !important;
+      color: #475569 !important;
+    }
+    .el-pagination .el-pager li.is-active {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime)) !important;
+      border-color: transparent;
+      color: #04121a !important;
+    }
+    .el-tag {
+      --el-tag-bg-color: rgba(34, 211, 238, 0.12);
+      --el-tag-border-color: rgba(34, 211, 238, 0.28);
+      --el-tag-text-color: #7dd3fc;
+    }
+    .el-tag--success {
+      --el-tag-bg-color: rgba(163, 230, 53, 0.14);
+      --el-tag-border-color: rgba(163, 230, 53, 0.35);
+      --el-tag-text-color: #bef264;
+    }
+    .el-tag--danger {
+      --el-tag-bg-color: rgba(244, 114, 182, 0.14);
+      --el-tag-border-color: rgba(244, 114, 182, 0.35);
+      --el-tag-text-color: #f9a8d4;
+    }
+    .el-tag--warning {
+      --el-tag-bg-color: rgba(251, 146, 60, 0.14);
+      --el-tag-border-color: rgba(251, 146, 60, 0.35);
+      --el-tag-text-color: #fdba74;
+    }
+    .el-tag--info {
+      --el-tag-bg-color: rgba(148, 163, 184, 0.14);
+      --el-tag-border-color: rgba(148, 163, 184, 0.32);
+      --el-tag-text-color: #cbd5e1;
+    }
+    .el-tag--primary {
+      --el-tag-bg-color: rgba(34, 211, 238, 0.14);
+      --el-tag-border-color: rgba(34, 211, 238, 0.35);
+      --el-tag-text-color: #7dd3fc;
+    }
+    .el-button--primary {
+      background-image: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      border-color: transparent;
+      color: #04121a;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.22);
+    }
+    .el-button--primary:hover,
+    .el-button--primary:focus {
+      background-image: linear-gradient(90deg, #67e8f9, #bef264);
+      border-color: transparent;
+      color: #04121a;
+    }
+    .el-button--primary.is-link,
+    .el-button--primary.is-text {
+      background-image: none;
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--bb-cyan);
+    }
+    .el-button.is-link { color: #cbd5e1; }
+    .el-button.is-link.el-button--primary { color: var(--bb-cyan); }
+    .el-button.is-link.el-button--danger { color: #f9a8d4; }
+    .el-button:not(.el-button--primary):not(.is-link):not(.is-text) {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--bb-line);
+      color: #cbd5e1;
+    }
+    .el-button:not(.el-button--primary):not(.is-link):not(.is-text):hover {
+      background: rgba(148, 163, 184, 0.20);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--bb-text);
+    }
+    .el-message {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--bb-line);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.6);
+    }
+    .el-message .el-message__content { color: var(--bb-text); }
+    .el-message-box {
+      background: linear-gradient(165deg, rgba(21, 30, 52, 0.94), rgba(8, 12, 24, 0.96));
+      border: 1px solid var(--bb-line);
+      border-radius: 18px;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 40px 100px rgba(2, 6, 23, 0.75);
+    }
+    .el-message-box__title,
+    .el-message-box__content { color: var(--bb-text); }
+    .el-switch__core {
+      background: rgba(148, 163, 184, 0.28);
+      border-color: var(--bb-line);
+    }
+    .el-switch.is-checked .el-switch__core {
+      background: linear-gradient(90deg, var(--bb-cyan), var(--bb-lime));
+      border-color: transparent;
+    }
+    .el-switch__label { color: var(--bb-muted); }
+    .el-switch__label.is-active { color: var(--bb-cyan); }
+
+    /* 上传 */
+    .uploader {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed rgba(148, 163, 184, 0.32);
+      color: var(--bb-muted);
+    }
+    .uploader:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.06);
+    }
+    .upload-placeholder { color: var(--bb-muted); }
+    .cover-preview { border: 1px solid var(--bb-line); border-radius: 12px; }
+
+    /* 响应式 */
+    @media (max-width: 900px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      html, body { overflow-x: hidden; }
+      .main { padding: 14px; }
+      .el-dialog {
+        width: auto !important;
+        max-width: calc(100vw - 28px);
+        margin: 14px auto;
+      }
+      .el-dialog__body { padding: 16px; }
+      .toolbar { gap: 8px; }
+    }
+
+    /* ===== 自适应布局 ===== */
+    .layout { height: 100vh; height: 100dvh; }
+    .aside { transition: width .2s ease; }
+    .aside.is-collapsed .logo { font-size: 0; letter-spacing: 0; }
+    .aside.is-collapsed .logo::after { content: "潮"; font-size: 18px; letter-spacing: 0; color: #22d3ee; }
+    .aside.is-collapsed .el-menu-item { padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+    .aside.is-collapsed .el-menu-item .el-icon { margin-right: 0; }
+    .aside .el-menu-item .el-icon { font-size: 18px; }
+    .menu-toggle { color: #cbd5e1; margin-right: 4px; }
+    .menu-toggle:hover { color: #22d3ee; background: rgba(34,211,238,.1); }
+    .main { padding: clamp(12px, 1.6vw, 24px); }
+    .stat-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .login-card { width: min(400px, calc(100vw - 32px)); }
+    .panel { overflow: visible; }
+    .header .title { min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 900px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header { padding: 0 14px; gap: 8px; }
+      .header .title { font-size: 15px; }
+      .header .right { gap: 8px; font-size: 13px; }
+      .header .front-link, .header .username { display: none; }
+      .main { padding: 14px; }
+      .stat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="bb-ambient" aria-hidden="true"><i class="bb-orb bb-orb--cyan"></i><i class="bb-orb bb-orb--pink"></i><i class="bb-orb bb-orb--lime"></i><i class="bb-grid"></i></div>
+<div id="app" v-cloak>
+  <!-- 管理员登录 -->
+  <div class="login-wrap" v-if="!isAdmin">
+    <div class="login-card">
+      <h1>数码潮玩盲盒 · 管理端</h1>
+      <p>请使用管理员账号登录后台管理系统</p>
+      <el-form :model="loginForm" label-position="top">
+        <el-form-item label="用户名">
+          <el-input v-model="loginForm.username" size="large" placeholder="请输入管理员用户名" @keyup.enter="adminLogin"></el-input>
+        </el-form-item>
+        <el-form-item label="密码">
+          <el-input v-model="loginForm.password" size="large" type="password" show-password placeholder="请输入密码" @keyup.enter="adminLogin"></el-input>
+        </el-form-item>
+        <el-button type="primary" size="large" style="width: 100%;" :loading="loginLoading" @click="adminLogin">登 录</el-button>
+      </el-form>
+      <div class="login-tip">默认管理员：admin / admin123</div>
+    </div>
+  </div>
+
+  <!-- 管理端主体 -->
+  <el-container class="layout" v-else>
+    <el-aside :width="collapsed ? '64px' : '220px'" class="aside" :class="{ 'is-collapsed': collapsed }">
+      <div class="logo">数码潮玩 · 管理端</div>
+      <el-menu :default-active="menu" @select="switchMenu" background-color="transparent"
+               text-color="#cbd5e1" active-text-color="#a3e635"
+               :collapse="collapsed" :collapse-transition="false">
+        <el-menu-item index="dashboard">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></el-icon>
+          <template #title>数据看板</template>
+        </el-menu-item>
+        <el-menu-item index="banners">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></el-icon>
+          <template #title>轮播图管理</template>
+        </el-menu-item>
+        <el-menu-item index="boxes">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12M8 8c-2.5 0-3.5-3-1.5-4s3.5 1 5.5 4M16 8c2.5 0 3.5-3 1.5-4S14 5 12 8"/></svg></el-icon>
+          <template #title>盲盒管理</template>
+        </el-menu-item>
+        <el-menu-item index="orders">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></el-icon>
+          <template #title>订单管理</template>
+        </el-menu-item>
+        <el-menu-item index="records">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M19 8v11a2 2 0 0 1-2 2H8"/></svg></el-icon>
+          <template #title>抽盒记录</template>
+        </el-menu-item>
+        <el-menu-item index="users">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></el-icon>
+          <template #title>用户管理</template>
+        </el-menu-item>
+        <el-menu-item index="logs">
+          <el-icon><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></el-icon>
+          <template #title>操作日志</template>
+        </el-menu-item>
+      </el-menu>
+    </el-aside>
+
+    <el-container>
+      <el-header class="header">
+        <el-button text class="menu-toggle" aria-label="切换侧边栏" @click="collapsed = !collapsed"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></el-button>
+        <span class="title">{{ menuTitle }}</span>
+        <div class="right">
+          <el-button link class="front-link" @click="openFront">前台首页</el-button>
+          <el-tag type="success">管理员</el-tag>
+          <span class="username">{{ admin.nickname || admin.username }}</span>
+          <el-button link @click="logout">退出</el-button>
+        </div>
+      </el-header>
+
+      <el-main class="main">
+        <!-- 看板 -->
+        <div v-show="menu === 'dashboard'">
+          <div class="welcome" style="margin-bottom: 20px;">
+            <h2>欢迎回来，{{ admin.nickname || admin.username }}</h2>
+            <p>数码潮玩盲盒系统管理端 · 今日抽盒 {{ stats.todayDrawCount || 0 }} 次，待发货订单 {{ stats.pendingOrderCount || 0 }} 笔</p>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="label">注册用户</div><div class="num">{{ stats.userCount || 0 }}</div></div>
+            <div class="stat-card"><div class="label">盲盒商品</div><div class="num">{{ stats.boxCount || 0 }}</div></div>
+            <div class="stat-card"><div class="label">今日抽盒</div><div class="num">{{ stats.todayDrawCount || 0 }}</div></div>
+            <div class="stat-card"><div class="label">待发货订单</div><div class="num">{{ stats.pendingOrderCount || 0 }}</div></div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top: 0;">系统说明</h3>
+            <p style="color: #64748b; line-height: 1.9; font-size: 14px;">
+              本系统采用 Spring Boot + MyBatis-Plus + MySQL + Redis 构建，前台页面由 AI 辅助生成并完成联调。<br>
+              管理端支持轮播图与盲盒的增删改查、图片上传、订单发货、用户状态管理和 AOP 操作日志查询。
+            </p>
+          </div>
+        </div>
+
+        <!-- 轮播图 -->
+        <div v-show="menu === 'banners'" class="panel">
+          <div class="toolbar">
+            <div class="left"><el-button type="primary" @click="openBannerDialog()">新增轮播图</el-button></div>
+            <el-button @click="loadBanners">刷新</el-button>
+          </div>
+          <el-table :data="bannerPage.records" stripe>
+            <el-table-column prop="id" label="ID" width="70"></el-table-column>
+            <el-table-column label="图片" width="100">
+              <template #default="{ row }"><img class="thumb" :src="row.imageUrl" :alt="row.title"></template>
+            </el-table-column>
+            <el-table-column prop="title" label="标题" min-width="180"></el-table-column>
+            <el-table-column prop="sort" label="排序" width="80"></el-table-column>
+            <el-table-column label="状态" width="90">
+              <template #default="{ row }">
+                <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '启用' : '停用' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="创建时间" width="180">
+              <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="140" fixed="right">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openBannerDialog(row)">编辑</el-button>
+                <el-button link type="danger" @click="deleteBanner(row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="bannerPage.total"
+                           :page-size="bannerPage.size" v-model:current-page="bannerPage.page"
+                           @current-change="loadBanners"></el-pagination>
+          </div>
+        </div>
+
+        <!-- 盲盒 -->
+        <div v-show="menu === 'boxes'" class="panel">
+          <div class="toolbar">
+            <div class="left">
+              <el-input v-model="boxFilter.keyword" placeholder="盲盒名称" clearable style="width: 200px;" @keyup.enter="searchBoxes"></el-input>
+              <el-select v-model="boxFilter.series" placeholder="全部系列" clearable style="width: 160px;" @change="searchBoxes">
+                <el-option v-for="s in seriesList" :key="s" :label="s" :value="s"></el-option>
+              </el-select>
+              <el-select v-model="boxFilter.status" placeholder="全部状态" clearable style="width: 140px;" @change="searchBoxes">
+                <el-option label="上架" :value="1"></el-option>
+                <el-option label="下架" :value="0"></el-option>
+              </el-select>
+              <el-button type="primary" @click="searchBoxes">查询</el-button>
+            </div>
+            <el-button type="primary" @click="openBoxDialog()">新增盲盒</el-button>
+          </div>
+          <el-table :data="boxPage.records" stripe>
+            <el-table-column prop="id" label="ID" width="70"></el-table-column>
+            <el-table-column label="封面" width="90">
+              <template #default="{ row }"><img class="thumb" :src="row.coverImg" :alt="row.boxName"></template>
+            </el-table-column>
+            <el-table-column prop="boxName" label="盲盒名称" min-width="180"></el-table-column>
+            <el-table-column prop="series" label="系列" width="110"></el-table-column>
+            <el-table-column label="价格" width="100">
+              <template #default="{ row }">¥{{ row.price }}</template>
+            </el-table-column>
+            <el-table-column prop="stock" label="库存" width="90"></el-table-column>
+            <el-table-column label="状态" width="100">
+              <template #default="{ row }">
+                <el-switch v-model="row.status" :active-value="1" :inactive-value="0" @change="toggleBox(row)"></el-switch>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="140" fixed="right">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openBoxDialog(row)">编辑</el-button>
+                <el-button link type="danger" @click="deleteBox(row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="boxPage.total"
+                           :page-size="boxPage.size" v-model:current-page="boxPage.page"
+                           @current-change="loadBoxes"></el-pagination>
+          </div>
+        </div>
+
+        <!-- 订单 -->
+        <div v-show="menu === 'orders'" class="panel">
+          <div class="toolbar">
+            <div class="left">
+              <el-input v-model="orderFilter.orderNo" placeholder="订单号" clearable style="width: 220px;" @keyup.enter="searchOrders"></el-input>
+              <el-select v-model="orderFilter.status" placeholder="全部状态" clearable style="width: 150px;" @change="searchOrders">
+                <el-option label="待发货" :value="0"></el-option>
+                <el-option label="已发货" :value="1"></el-option>
+                <el-option label="已完成" :value="2"></el-option>
+              </el-select>
+              <el-button type="primary" @click="searchOrders">查询</el-button>
+            </div>
+            <el-button @click="loadOrders">刷新</el-button>
+          </div>
+          <el-table :data="orderPage.records" stripe>
+            <el-table-column prop="orderNo" label="订单号" min-width="200"></el-table-column>
+            <el-table-column label="金额" width="100">
+              <template #default="{ row }">¥{{ row.totalAmount }}</template>
+            </el-table-column>
+            <el-table-column label="状态" width="100">
+              <template #default="{ row }">
+                <el-tag :type="orderTagType(row.status)">{{ orderStatusText(row.status) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="receiverName" label="收货人" width="100"></el-table-column>
+            <el-table-column prop="receiverPhone" label="手机号" width="130"></el-table-column>
+            <el-table-column prop="receiverAddress" label="收货地址" min-width="190" show-overflow-tooltip></el-table-column>
+            <el-table-column label="下单时间" width="180">
+              <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="100" fixed="right">
+              <template #default="{ row }">
+                <el-button v-if="row.status === 0" link type="primary" @click="shipOrder(row)">发货</el-button>
+                <span v-else style="color: #94a3b8;">-</span>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="orderPage.total"
+                           :page-size="orderPage.size" v-model:current-page="orderPage.page"
+                           @current-change="loadOrders"></el-pagination>
+          </div>
+        </div>
+
+        <!-- 抽盒记录 -->
+        <div v-show="menu === 'records'" class="panel">
+          <div class="toolbar">
+            <h3 style="margin: 0;">全部抽盒记录</h3>
+            <el-button @click="loadRecords">刷新</el-button>
+          </div>
+          <el-table :data="recordPage.records" stripe>
+            <el-table-column prop="id" label="ID" width="70"></el-table-column>
+            <el-table-column prop="userId" label="用户 ID" width="100"></el-table-column>
+            <el-table-column label="盲盒" min-width="190">
+              <template #default="{ row }">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <img class="thumb" style="width: 42px; height: 42px;" :src="row.coverImg" :alt="row.boxName">
+                  <span>{{ row.boxName }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="价格" width="100">
+              <template #default="{ row }">¥{{ row.price }}</template>
+            </el-table-column>
+            <el-table-column label="状态" width="110">
+              <template #default="{ row }">
+                <el-tag :type="recordTagType(row.status)">{{ recordStatusText(row.status) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="抽盒时间" width="190">
+              <template #default="{ row }">{{ formatTime(row.drawTime) }}</template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="recordPage.total"
+                           :page-size="recordPage.size" v-model:current-page="recordPage.page"
+                           @current-change="loadRecords"></el-pagination>
+          </div>
+        </div>
+
+        <!-- 用户 -->
+        <div v-show="menu === 'users'" class="panel">
+          <div class="toolbar">
+            <div class="left">
+              <el-input v-model="userFilter.keyword" placeholder="用户名 / 昵称" clearable style="width: 220px;" @keyup.enter="searchUsers"></el-input>
+              <el-button type="primary" @click="searchUsers">查询</el-button>
+            </div>
+            <el-button @click="loadUsers">刷新</el-button>
+          </div>
+          <el-table :data="userPage.records" stripe>
+            <el-table-column prop="id" label="ID" width="70"></el-table-column>
+            <el-table-column prop="username" label="用户名" min-width="130"></el-table-column>
+            <el-table-column prop="nickname" label="昵称" min-width="130"></el-table-column>
+            <el-table-column prop="phone" label="手机号" width="140"></el-table-column>
+            <el-table-column label="角色" width="100">
+              <template #default="{ row }">
+                <el-tag :type="row.role === 'ADMIN' ? 'danger' : 'success'">{{ row.role === 'ADMIN' ? '管理员' : '用户' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="110">
+              <template #default="{ row }">
+                <el-switch v-model="row.status" :active-value="1" :inactive-value="0"
+                           :disabled="row.role === 'ADMIN'" @change="toggleUser(row)"></el-switch>
+              </template>
+            </el-table-column>
+            <el-table-column label="注册时间" width="180">
+              <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="userPage.total"
+                           :page-size="userPage.size" v-model:current-page="userPage.page"
+                           @current-change="loadUsers"></el-pagination>
+          </div>
+        </div>
+
+        <!-- 日志 -->
+        <div v-show="menu === 'logs'" class="panel">
+          <div class="toolbar">
+            <h3 style="margin: 0;">AOP 操作日志</h3>
+            <el-button @click="loadLogs">刷新</el-button>
+          </div>
+          <el-table :data="logPage.records" stripe>
+            <el-table-column prop="id" label="ID" width="70"></el-table-column>
+            <el-table-column prop="username" label="操作人" width="110"></el-table-column>
+            <el-table-column prop="operation" label="操作" width="140"></el-table-column>
+            <el-table-column prop="method" label="方法" min-width="200" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="requestUri" label="请求地址" min-width="190" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="ip" label="IP" width="130"></el-table-column>
+            <el-table-column label="耗时" width="90">
+              <template #default="{ row }">{{ row.costTime }}ms</template>
+            </el-table-column>
+            <el-table-column label="结果" width="90">
+              <template #default="{ row }">
+                <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '成功' : '失败' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="时间" width="180">
+              <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+            </el-table-column>
+          </el-table>
+          <div class="pager">
+            <el-pagination background layout="total, prev, pager, next" :total="logPage.total"
+                           :page-size="logPage.size" v-model:current-page="logPage.page"
+                           @current-change="loadLogs"></el-pagination>
+          </div>
+        </div>
+      </el-main>
+    </el-container>
+  </el-container>
+
+  <!-- 轮播图弹窗 -->
+  <el-dialog v-model="bannerVisible" :title="bannerForm.id ? '编辑轮播图' : '新增轮播图'" width="520px">
+    <el-form :model="bannerForm" label-width="90px">
+      <el-form-item label="标题">
+        <el-input v-model="bannerForm.title" placeholder="请输入轮播图标题"></el-input>
+      </el-form-item>
+      <el-form-item label="图片">
+        <el-upload class="uploader" action="/api/admin/upload" name="file" :data="{ type: 'banner' }"
+                   :headers="uploadHeaders" :show-file-list="false"
+                   :on-success="handleBannerUpload" :before-upload="beforeUpload">
+          <img v-if="bannerForm.imageUrl" class="cover-preview" :src="bannerForm.imageUrl" alt="轮播图">
+          <div v-else class="upload-placeholder">点击上传轮播图片</div>
+        </el-upload>
+      </el-form-item>
+      <el-form-item label="排序">
+        <el-input-number v-model="bannerForm.sort" :min="0" :max="999"></el-input-number>
+      </el-form-item>
+      <el-form-item label="状态">
+        <el-switch v-model="bannerForm.status" :active-value="1" :inactive-value="0"
+                   active-text="启用" inactive-text="停用"></el-switch>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="bannerVisible = false">取消</el-button>
+      <el-button type="primary" :loading="saving" @click="saveBanner">保存</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 盲盒弹窗 -->
+  <el-dialog v-model="boxVisible" :title="boxForm.id ? '编辑盲盒' : '新增盲盒'" width="560px">
+    <el-form :model="boxForm" label-width="90px">
+      <el-form-item label="盲盒名称">
+        <el-input v-model="boxForm.boxName" placeholder="请输入盲盒名称"></el-input>
+      </el-form-item>
+      <el-form-item label="系列">
+        <el-input v-model="boxForm.series" placeholder="如：赛博朋克"></el-input>
+      </el-form-item>
+      <el-form-item label="价格">
+        <el-input-number v-model="boxForm.price" :min="0.01" :precision="2" :step="10"></el-input-number>
+      </el-form-item>
+      <el-form-item label="库存">
+        <el-input-number v-model="boxForm.stock" :min="0" :step="10"></el-input-number>
+      </el-form-item>
+      <el-form-item label="封面">
+        <el-upload class="uploader" action="/api/admin/upload" name="file" :data="{ type: 'box' }"
+                   :headers="uploadHeaders" :show-file-list="false"
+                   :on-success="handleBoxUpload" :before-upload="beforeUpload">
+          <img v-if="boxForm.coverImg" class="cover-preview" :src="boxForm.coverImg" alt="封面">
+          <div v-else class="upload-placeholder">点击上传盲盒封面</div>
+        </el-upload>
+      </el-form-item>
+      <el-form-item label="描述">
+        <el-input v-model="boxForm.description" type="textarea" :rows="3" placeholder="商品描述"></el-input>
+      </el-form-item>
+      <el-form-item label="状态">
+        <el-switch v-model="boxForm.status" :active-value="1" :inactive-value="0"
+                   active-text="上架" inactive-text="下架"></el-switch>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="boxVisible = false">取消</el-button>
+      <el-button type="primary" :loading="saving" @click="saveBox">保存</el-button>
+    </template>
+  </el-dialog>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/element-plus.full.min.js"></script>
+<script src="/lib/element-plus.zh-cn.min.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+  const { createApp } = Vue;
+
+  createApp({
+    data() {
+      return {
+        isAdmin: Auth.isAdmin(),
+        admin: Auth.user() || {},
+        loginForm: { username: 'admin', password: '' },
+        loginLoading: false,
+        menu: 'dashboard',
+        collapsed: false,
+        lastNarrow: null,
+        stats: {},
+        seriesList: ['赛博朋克', '太空探索', '像素游戏', '机械萌宠', '深海秘境', '国潮机甲', '电子精灵', '未来都市'],
+        bannerPage: { records: [], total: 0, page: 1, size: 10 },
+        boxPage: { records: [], total: 0, page: 1, size: 10 },
+        orderPage: { records: [], total: 0, page: 1, size: 10 },
+        recordPage: { records: [], total: 0, page: 1, size: 10 },
+        userPage: { records: [], total: 0, page: 1, size: 10 },
+        logPage: { records: [], total: 0, page: 1, size: 10 },
+        boxFilter: { keyword: '', series: '', status: '' },
+        orderFilter: { orderNo: '', status: '' },
+        userFilter: { keyword: '' },
+        bannerVisible: false,
+        boxVisible: false,
+        saving: false,
+        bannerForm: {},
+        boxForm: {}
+      };
+    },
+    computed: {
+      menuTitle() {
+        return {
+          dashboard: '数据看板',
+          banners: '轮播图管理',
+          boxes: '盲盒管理',
+          orders: '订单管理',
+          records: '抽盒记录',
+          users: '用户管理',
+          logs: '操作日志'
+        }[this.menu] || '管理端';
+      },
+      uploadHeaders() {
+        return { Authorization: 'Bearer ' + (Auth.token() || '') };
+      }
+    },
+    mounted() {
+      this.syncSidebar();
+      window.addEventListener('resize', this.syncSidebar);
+      if (this.isAdmin) {
+        this.loadStats();
+      }
+      window.addEventListener('bb:unauthorized', () => {
+        this.isAdmin = false;
+        this.admin = {};
+      });
+    },
+    beforeUnmount() {
+      window.removeEventListener('resize', this.syncSidebar);
+    },
+    methods: {
+      formatTime,
+      syncSidebar() {
+        const narrow = window.innerWidth < 1280;
+        if (this.lastNarrow !== narrow) {
+          this.collapsed = narrow;
+          this.lastNarrow = narrow;
+        }
+      },
+      async adminLogin() {
+        if (!this.loginForm.username || !this.loginForm.password) {
+          ElementPlus.ElMessage.warning('请输入用户名和密码');
+          return;
+        }
+        this.loginLoading = true;
+        try {
+          const data = await api.post('/api/auth/login', this.loginForm);
+          if (!data.user || data.user.role !== 'ADMIN') {
+            Auth.clear();
+            ElementPlus.ElMessage.error('该账号不是管理员，无法进入管理端');
+            return;
+          }
+          Auth.save(data);
+          this.admin = data.user;
+          this.isAdmin = true;
+          ElementPlus.ElMessage.success('登录成功');
+          this.loadStats();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.loginLoading = false;
+        }
+      },
+      async logout() {
+        try {
+          await api.post('/api/auth/logout');
+        } catch (e) {
+          // 忽略
+        }
+        Auth.clear();
+        this.isAdmin = false;
+        this.admin = {};
+      },
+      openFront() {
+        window.open(window.location.origin + '/index.html', '_blank');
+      },
+      switchMenu(key) {
+        this.menu = key;
+        if (key === 'dashboard') this.loadStats();
+        if (key === 'banners') this.loadBanners();
+        if (key === 'boxes') this.loadBoxes();
+        if (key === 'orders') this.loadOrders();
+        if (key === 'records') this.loadRecords();
+        if (key === 'users') this.loadUsers();
+        if (key === 'logs') this.loadLogs();
+      },
+      async loadStats() {
+        try {
+          this.stats = await api.get('/api/admin/stats');
+        } catch (e) {
+          this.stats = {};
+        }
+      },
+      async loadBanners() {
+        try {
+          const data = await api.get('/api/admin/banners', { params: { page: this.bannerPage.page, size: this.bannerPage.size } });
+          this.bannerPage.records = data.records || [];
+          this.bannerPage.total = data.total || 0;
+        } catch (e) {
+          this.bannerPage.records = [];
+        }
+      },
+      openBannerDialog(row) {
+        if (row) {
+          this.bannerForm = { id: row.id, title: row.title, imageUrl: row.imageUrl, sort: row.sort, status: row.status };
+        } else {
+          this.bannerForm = { id: null, title: '', imageUrl: '', sort: 0, status: 1 };
+        }
+        this.bannerVisible = true;
+      },
+      handleBannerUpload(response) {
+        if (response && response.code === 200) {
+          this.bannerForm.imageUrl = response.data;
+          ElementPlus.ElMessage.success('图片上传成功');
+        } else {
+          ElementPlus.ElMessage.error((response && response.message) || '图片上传失败');
+        }
+      },
+      handleBoxUpload(response) {
+        if (response && response.code === 200) {
+          this.boxForm.coverImg = response.data;
+          ElementPlus.ElMessage.success('图片上传成功');
+        } else {
+          ElementPlus.ElMessage.error((response && response.message) || '图片上传失败');
+        }
+      },
+      beforeUpload(file) {
+        const isImage = file.type && file.type.startsWith('image/');
+        const isLt5M = file.size / 1024 / 1024 < 5;
+        if (!isImage) {
+          ElementPlus.ElMessage.error('只能上传图片文件');
+        }
+        if (!isLt5M) {
+          ElementPlus.ElMessage.error('图片大小不能超过 5MB');
+        }
+        return isImage && isLt5M;
+      },
+      async saveBanner() {
+        if (!this.bannerForm.title || !this.bannerForm.imageUrl) {
+          ElementPlus.ElMessage.warning('请填写标题并上传图片');
+          return;
+        }
+        this.saving = true;
+        try {
+          if (this.bannerForm.id) {
+            await api.put('/api/admin/banners/' + this.bannerForm.id, this.bannerForm);
+          } else {
+            await api.post('/api/admin/banners', this.bannerForm);
+          }
+          ElementPlus.ElMessage.success('保存成功');
+          this.bannerVisible = false;
+          this.loadBanners();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.saving = false;
+        }
+      },
+      async deleteBanner(row) {
+        try {
+          await this.$confirm('确定删除轮播图「' + row.title + '」吗？', '删除确认', { type: 'warning' });
+        } catch (e) {
+          return;
+        }
+        try {
+          await api.delete('/api/admin/banners/' + row.id);
+          ElementPlus.ElMessage.success('删除成功');
+          this.loadBanners();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        }
+      },
+      async loadBoxes() {
+        const params = { page: this.boxPage.page, size: this.boxPage.size };
+        if (this.boxFilter.keyword) params.keyword = this.boxFilter.keyword;
+        if (this.boxFilter.series) params.series = this.boxFilter.series;
+        if (this.boxFilter.status !== '' && this.boxFilter.status !== null) params.status = this.boxFilter.status;
+        try {
+          const data = await api.get('/api/admin/boxes', { params });
+          this.boxPage.records = data.records || [];
+          this.boxPage.total = data.total || 0;
+        } catch (e) {
+          this.boxPage.records = [];
+        }
+      },
+      searchBoxes() {
+        this.boxPage.page = 1;
+        this.loadBoxes();
+      },
+      openBoxDialog(row) {
+        if (row) {
+          this.boxForm = {
+            id: row.id, boxName: row.boxName, series: row.series, price: Number(row.price),
+            coverImg: row.coverImg, stock: row.stock, description: row.description, status: row.status
+          };
+        } else {
+          this.boxForm = {
+            id: null, boxName: '', series: '', price: 59.9, coverImg: '', stock: 100,
+            description: '', status: 1
+          };
+        }
+        this.boxVisible = true;
+      },
+      async saveBox() {
+        if (!this.boxForm.boxName || !this.boxForm.coverImg) {
+          ElementPlus.ElMessage.warning('请填写盲盒名称并上传封面');
+          return;
+        }
+        this.saving = true;
+        try {
+          if (this.boxForm.id) {
+            await api.put('/api/admin/boxes/' + this.boxForm.id, this.boxForm);
+          } else {
+            await api.post('/api/admin/boxes', this.boxForm);
+          }
+          ElementPlus.ElMessage.success('保存成功');
+          this.boxVisible = false;
+          this.loadBoxes();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.saving = false;
+        }
+      },
+      async deleteBox(row) {
+        try {
+          await this.$confirm('确定删除盲盒「' + row.boxName + '」吗？', '删除确认', { type: 'warning' });
+        } catch (e) {
+          return;
+        }
+        try {
+          await api.delete('/api/admin/boxes/' + row.id);
+          ElementPlus.ElMessage.success('删除成功');
+          this.loadBoxes();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        }
+      },
+      async toggleBox(row) {
+        try {
+          await api.put('/api/admin/boxes/' + row.id + '/status', null, { params: { status: row.status } });
+          ElementPlus.ElMessage.success(row.status === 1 ? '已上架' : '已下架');
+        } catch (e) {
+          this.loadBoxes();
+        }
+      },
+      async loadOrders() {
+        const params = { page: this.orderPage.page, size: this.orderPage.size };
+        if (this.orderFilter.orderNo) params.orderNo = this.orderFilter.orderNo;
+        if (this.orderFilter.status !== '' && this.orderFilter.status !== null) params.status = this.orderFilter.status;
+        try {
+          const data = await api.get('/api/admin/orders', { params });
+          this.orderPage.records = data.records || [];
+          this.orderPage.total = data.total || 0;
+        } catch (e) {
+          this.orderPage.records = [];
+        }
+      },
+      searchOrders() {
+        this.orderPage.page = 1;
+        this.loadOrders();
+      },
+      async shipOrder(row) {
+        try {
+          await this.$confirm('确认对订单「' + row.orderNo + '」发货吗？', '发货确认', { type: 'info' });
+        } catch (e) {
+          return;
+        }
+        try {
+          await api.put('/api/admin/orders/' + row.id + '/ship');
+          ElementPlus.ElMessage.success('发货成功');
+          this.loadOrders();
+          this.loadStats();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        }
+      },
+      async loadRecords() {
+        try {
+          const data = await api.get('/api/admin/records', { params: { page: this.recordPage.page, size: this.recordPage.size } });
+          this.recordPage.records = data.records || [];
+          this.recordPage.total = data.total || 0;
+        } catch (e) {
+          this.recordPage.records = [];
+        }
+      },
+      async loadUsers() {
+        const params = { page: this.userPage.page, size: this.userPage.size };
+        if (this.userFilter.keyword) params.keyword = this.userFilter.keyword;
+        try {
+          const data = await api.get('/api/admin/users', { params });
+          this.userPage.records = data.records || [];
+          this.userPage.total = data.total || 0;
+        } catch (e) {
+          this.userPage.records = [];
+        }
+      },
+      searchUsers() {
+        this.userPage.page = 1;
+        this.loadUsers();
+      },
+      async toggleUser(row) {
+        try {
+          await api.put('/api/admin/users/' + row.id + '/status', null, { params: { status: row.status } });
+          ElementPlus.ElMessage.success(row.status === 1 ? '已启用' : '已禁用');
+        } catch (e) {
+          this.loadUsers();
+        }
+      },
+      async loadLogs() {
+        try {
+          const data = await api.get('/api/admin/logs', { params: { page: this.logPage.page, size: this.logPage.size } });
+          this.logPage.records = data.records || [];
+          this.logPage.total = data.total || 0;
+        } catch (e) {
+          this.logPage.records = [];
+        }
+      },
+      recordStatusText(status) {
+        return { 0: '在盒柜', 1: '待发货', 2: '已发货' }[status] || '未知';
+      },
+      recordTagType(status) {
+        return { 0: 'success', 1: 'warning', 2: 'info' }[status] || 'info';
+      },
+      orderStatusText(status) {
+        return { 0: '待发货', 1: '已发货', 2: '已完成', 3: '已取消' }[status] || '未知';
+      },
+      orderTagType(status) {
+        return { 0: 'warning', 1: 'primary', 2: 'success', 3: 'info' }[status] || 'info';
+      }
+    }
+  }).use(ElementPlus, { locale: ElementPlusLocaleZhCn }).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c2d12"/>
+      <stop offset="0.5" stop-color="#db2777"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <circle cx="1030" cy="90" r="200" fill="#fff7ed" opacity="0.14"/>
+  <circle cx="900" cy="320" r="120" fill="#fff7ed" opacity="0.10"/>
+  <path d="M850 60 L880 140 L960 170 L880 200 L850 280 L820 200 L740 170 L820 140 Z" fill="#fde68a" opacity="0.85"/>
+  <path d="M1060 220 L1080 272 L1132 292 L1080 312 L1060 364 L1040 312 L988 292 L1040 272 Z" fill="#fff" opacity="0.5"/>
+  <text x="88" y="130" fill="#fde68a" font-size="24" letter-spacing="6" font-family="Microsoft YaHei, sans-serif">LUCKY MOMENT</text>
+  <text x="88" y="208" fill="#ffffff" font-size="60" font-weight="700" font-family="Microsoft YaHei, sans-serif">隐藏款概率 UP</text>
+  <text x="90" y="255" fill="#ffedd5" font-size="24" font-family="Microsoft YaHei, sans-serif">欧气满满，一发入魂，限定配色等你带走</text>
+  <rect x="88" y="294" rx="26" width="196" height="54" fill="#ffffff" opacity="0.95"/>
+  <text x="186" y="329" text-anchor="middle" fill="#9d174d" font-size="23" font-weight="700" font-family="Microsoft YaHei, sans-serif">试试手气</text>
+</svg>

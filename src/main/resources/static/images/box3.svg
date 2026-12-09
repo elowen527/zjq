@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <g fill="#a3e635">
+    <rect x="120" y="90" width="30" height="30"/>
+    <rect x="150" y="120" width="30" height="30"/>
+    <rect x="180" y="90" width="30" height="30"/>
+    <rect x="210" y="120" width="30" height="30"/>
+    <rect x="240" y="90" width="30" height="30"/>
+    <rect x="120" y="150" width="160" height="30"/>
+  </g>
+  <g fill="#22d3ee">
+    <rect x="140" y="200" width="50" height="50"/>
+    <rect x="210" y="200" width="50" height="50"/>
+    <rect x="170" y="250" width="60" height="30"/>
+  </g>
+  <g fill="#f472b6">
+    <rect x="120" y="300" width="30" height="30"/>
+    <rect x="180" y="300" width="30" height="30"/>
+    <rect x="240" y="300" width="30" height="30"/>
+  </g>
+  <text x="200" y="372" text-anchor="middle" fill="#d1fae5" font-size="22" font-weight="700" font-family="Microsoft YaHei, sans-serif">像素英雄</text>
+</svg>

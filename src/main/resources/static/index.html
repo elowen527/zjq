@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数码潮玩盲盒 · 发现你的隐藏款</title>
+  <link rel="stylesheet" href="/lib/element-plus.css">
+  <style>
+    [v-cloak] { display: none; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: radial-gradient(circle at 12% 8%, #1e1b4b 0, #0b1020 42%, #060913 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 28px;
+      padding: 14px 40px;
+      background: rgba(8, 12, 28, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .brand {
+      font-size: 22px; font-weight: 800; letter-spacing: 2px;
+      background: linear-gradient(90deg, #22d3ee, #a3e635, #f472b6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav { display: flex; gap: 8px; flex: 1; }
+    .nav button {
+      border: none; background: transparent; color: #cbd5e1;
+      font-size: 15px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      transition: all .2s;
+    }
+    .nav button:hover { color: #fff; background: rgba(148, 163, 184, 0.14); }
+    .nav button.active {
+      color: #0b1020; font-weight: 700;
+      background: linear-gradient(90deg, #22d3ee, #a3e635);
+    }
+    .user-area { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #22d3ee, #a3e635);
+      color: #0b1020; font-weight: 800;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 28px 24px 60px; }
+    .hero { margin-bottom: 26px; }
+    .hero .el-carousel { border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55); }
+    .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 10px 0 18px;
+    }
+    .section-title h2 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+    .section-title span { color: #94a3b8; font-size: 13px; }
+    .filters {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 22px;
+    }
+    .filters .el-input { width: 260px; }
+    .filters .el-select { width: 180px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .box-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 18px; overflow: hidden;
+      transition: transform .22s, box-shadow .22s, border-color .22s;
+    }
+    .box-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 18px 42px rgba(14, 165, 233, 0.18);
+    }
+    .box-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .box-info { padding: 16px 18px 20px; }
+    .box-info .series { font-size: 12px; color: #67e8f9; letter-spacing: 1px; }
+    .box-info h3 { margin: 6px 0 8px; font-size: 17px; color: #f8fafc; }
+    .box-info .desc {
+      margin: 0 0 14px; color: #94a3b8; font-size: 12px; line-height: 1.6;
+      height: 38px; overflow: hidden;
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .price { color: #a3e635; font-size: 22px; font-weight: 800; }
+    .stock { color: #94a3b8; font-size: 12px; }
+    .pager { display: flex; justify-content: center; margin-top: 28px; }
+    .panel {
+      background: #ffffff; color: #1e293b; border-radius: 18px;
+      padding: 22px 24px; box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    }
+    .panel .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .panel h3 { margin: 0; font-size: 18px; }
+    .panel .hint { color: #64748b; font-size: 13px; }
+    .profile-card {
+      display: flex; align-items: center; gap: 20px;
+      background: linear-gradient(120deg, rgba(34, 211, 238, 0.16), rgba(163, 230, 53, 0.10));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 18px; padding: 26px; margin-bottom: 20px;
+    }
+    .big-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #22d3ee, #a3e635);
+      color: #0b1020; font-size: 30px; font-weight: 800;
+    }
+    .profile-card h3 { margin: 0 0 6px; font-size: 22px; }
+    .profile-card p { margin: 0; color: #94a3b8; font-size: 13px; }
+    .admin-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(163, 230, 53, 0.5);
+      border-radius: 18px; padding: 24px; margin-bottom: 20px;
+    }
+    .admin-card h3 { margin: 0 0 14px; color: #a3e635; font-size: 18px; }
+    .admin-card .label { color: #94a3b8; font-size: 13px; margin-bottom: 8px; }
+    .addr {
+      display: block; padding: 14px 16px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.75); border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #67e8f9; font-family: Consolas, Monaco, monospace; font-size: 14px;
+      word-break: break-all; margin-bottom: 16px;
+    }
+    .admin-card .hint { color: #94a3b8; font-size: 12px; margin-top: 12px; }
+    .result-box { text-align: center; }
+    .result-box img { width: 180px; height: 180px; border-radius: 16px; object-fit: cover; }
+    .result-box h3 { margin: 14px 0 6px; }
+    .result-box p { color: #94a3b8; margin: 0; }
+    .empty-login { text-align: center; padding: 50px 20px; }
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+      .nav { order: 3; width: 100%; overflow-x: auto; }
+      .container { padding: 18px 14px 40px; }
+      .grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+      .filters .el-input, .filters .el-select { width: 100%; }
+    }
+
+    /* ===== 主题升级 v2 ===== */
+    :root {
+      --bb-bg: #050914;
+      --bb-bg-2: #0b1224;
+      --bb-surface: rgba(15, 23, 42, .55);
+      --bb-surface-strong: rgba(15, 23, 42, .72);
+      --bb-line: rgba(148, 163, 184, .16);
+      --bb-line-accent: rgba(34, 211, 238, .38);
+      --bb-text: #e6edf7;
+      --bb-muted: #94a3b8;
+      --bb-cyan: #22d3ee;
+      --bb-lime: #a3e635;
+      --bb-pink: #f472b6;
+      --bb-radius: 20px;
+      --bb-blur: 18px;
+    }
+
+    html { overflow-x: hidden; }
+    body {
+      background:
+        radial-gradient(900px 620px at 8% -6%, rgba(34, 211, 238, .14) 0, rgba(34, 211, 238, 0) 62%),
+        radial-gradient(820px 560px at 96% 4%, rgba(244, 114, 182, .12) 0, rgba(244, 114, 182, 0) 58%),
+        radial-gradient(760px 620px at 50% 108%, rgba(163, 230, 53, .10) 0, rgba(163, 230, 53, 0) 60%),
+        radial-gradient(circle at 12% 8%, #1b2050 0, var(--bb-bg-2) 40%, var(--bb-bg) 100%);
+      background-attachment: fixed;
+      color: var(--bb-text);
+      overflow-x: hidden;
+    }
+
+    #app { position: relative; z-index: 1; }
+
+    /* 氛围层 */
+    .bb-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bb-grid {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(148, 163, 184, .075) 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(90deg, rgba(148, 163, 184, .075) 0 1px, transparent 1px 56px);
+      -webkit-mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 78%);
+      mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 78%);
+      opacity: .85;
+    }
+    .bb-orb {
+      position: absolute;
+      display: block;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: .5;
+      mix-blend-mode: screen;
+      will-change: transform;
+    }
+    .bb-orb--cyan {
+      width: 540px; height: 540px; top: -170px; left: -140px;
+      background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, .62) 0, rgba(34, 211, 238, .18) 46%, rgba(34, 211, 238, 0) 72%);
+      animation: bbFloatA 24s ease-in-out infinite;
+    }
+    .bb-orb--pink {
+      width: 500px; height: 500px; top: -80px; right: -160px;
+      background: radial-gradient(circle at 50% 50%, rgba(244, 114, 182, .55) 0, rgba(244, 114, 182, .16) 46%, rgba(244, 114, 182, 0) 72%);
+      animation: bbFloatB 28s ease-in-out infinite;
+    }
+    .bb-orb--lime {
+      width: 560px; height: 560px; bottom: -240px; left: 38%;
+      background: radial-gradient(circle at 50% 50%, rgba(163, 230, 53, .42) 0, rgba(163, 230, 53, .13) 48%, rgba(163, 230, 53, 0) 74%);
+      animation: bbFloatC 32s ease-in-out infinite;
+    }
+    @keyframes bbFloatA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(64px, 56px, 0) scale(1.12); }
+    }
+    @keyframes bbFloatB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
+      50% { transform: translate3d(-72px, 44px, 0) scale(.92); }
+    }
+    @keyframes bbFloatC {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(46px, -62px, 0) scale(1.14); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bb-orb { animation: none !important; }
+      .box-card, .box-card:hover { transform: none; }
+    }
+
+    /* 顶栏 */
+    .topbar {
+      background: rgba(6, 10, 22, .62);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      backdrop-filter: blur(20px) saturate(140%);
+      border-bottom: 1px solid var(--bb-line);
+      box-shadow: 0 12px 34px rgba(2, 6, 23, .5);
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .6), rgba(163, 230, 53, .45), rgba(244, 114, 182, .55), transparent);
+      pointer-events: none;
+    }
+    .nav button:hover {
+      color: #e2f8ff;
+      background: rgba(34, 211, 238, .08);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .26), inset 0 0 18px rgba(34, 211, 238, .14);
+    }
+    .nav button.active {
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, .45), 0 6px 22px rgba(34, 211, 238, .3), inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+
+    /* 头图 */
+    .hero {
+      padding: 1px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, .6), rgba(163, 230, 53, .3) 46%, rgba(244, 114, 182, .58));
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, .08), 0 0 70px rgba(34, 211, 238, .12), 0 32px 80px rgba(2, 6, 23, .68);
+    }
+    .hero .el-carousel {
+      border-radius: 21px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .hero .el-carousel__arrow {
+      background: rgba(2, 6, 23, .55);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, .22);
+    }
+
+    /* 区块标题 */
+    .section-title h2 {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #f8fafc;
+      position: relative;
+    }
+    .section-title h2::before {
+      content: "";
+      width: 4px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--bb-cyan), var(--bb-lime));
+      box-shadow: 0 0 14px rgba(34, 211, 238, .55);
+    }
+
+    /* 盲盒卡片 */
+    .box-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(30, 41, 59, .62), rgba(11, 18, 36, .55));
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      backdrop-filter: blur(16px) saturate(130%);
+      border: 1px solid var(--bb-line);
+      border-radius: var(--bb-radius);
+      box-shadow: 0 22px 48px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+    }
+    .box-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(115deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, 0) 38%, rgba(34, 211, 238, 0) 64%, rgba(34, 211, 238, .07) 100%);
+      opacity: .9;
+      transition: opacity .25s;
+    }
+    .box-card:hover {
+      border-color: var(--bb-line-accent);
+      box-shadow: 0 30px 64px rgba(2, 6, 23, .62), 0 0 0 1px rgba(34, 211, 238, .28), 0 0 34px rgba(34, 211, 238, .22), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+    .box-card img { position: relative; z-index: 1; }
+    .box-info { position: relative; z-index: 3; }
+    .box-info .series {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, .1);
+      border: 1px solid rgba(34, 211, 238, .28);
+      color: #7dd3fc;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .price {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 22px rgba(34, 211, 238, .25);
+    }
+
+    /* 玻璃面板（重写） */
+    .panel {
+      position: relative;
+      background: linear-gradient(160deg, rgba(30, 41, 59, .62), rgba(11, 18, 36, .55));
+      -webkit-backdrop-filter: blur(var(--bb-blur)) saturate(135%);
+      backdrop-filter: blur(var(--bb-blur)) saturate(135%);
+      border: 1px solid var(--bb-line);
+      border-radius: var(--bb-radius);
+      box-shadow: 0 26px 60px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+      color: var(--bb-text);
+      padding: 22px 24px;
+    }
+    .panel h3 { color: #f8fafc; }
+    .panel .hint { color: var(--bb-muted); }
+    .panel p { color: #cbd5e1; }
+
+    /* 个人中心 */
+    .profile-card {
+      background:
+        linear-gradient(120deg, rgba(34, 211, 238, .1), rgba(163, 230, 53, .07), rgba(244, 114, 182, .08)) padding-box,
+        linear-gradient(135deg, rgba(34, 211, 238, .55), rgba(163, 230, 53, .32), rgba(244, 114, 182, .5)) border-box;
+      border: 1px solid transparent;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-radius: var(--bb-radius);
+      box-shadow: 0 22px 52px rgba(2, 6, 23, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+    .profile-card h3 { color: #f8fafc; }
+    .profile-card p { color: var(--bb-muted); }
+    .big-avatar {
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, .3), 0 0 34px rgba(34, 211, 238, .4);
+    }
+    .avatar {
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, .35), 0 0 18px rgba(34, 211, 238, .35);
+    }
+    .admin-card {
+      background:
+        linear-gradient(160deg, rgba(15, 23, 42, .82), rgba(8, 13, 26, .7)) padding-box,
+        linear-gradient(135deg, rgba(163, 230, 53, .5), rgba(34, 211, 238, .3), rgba(163, 230, 53, .18)) border-box;
+      border: 1px solid transparent;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-radius: var(--bb-radius);
+      box-shadow: 0 22px 52px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .admin-card h3 { color: #bef264; text-shadow: 0 0 20px rgba(163, 230, 53, .3); }
+    .admin-card .label, .admin-card .hint { color: var(--bb-muted); }
+    .addr {
+      background: rgba(2, 6, 23, .72);
+      border: 1px solid rgba(34, 211, 238, .22);
+      color: #67e8f9;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), inset 0 0 24px rgba(34, 211, 238, .06);
+    }
+    .result-box img {
+      border: 1px solid var(--bb-line-accent);
+      box-shadow: 0 0 34px rgba(34, 211, 238, .28), 0 18px 40px rgba(2, 6, 23, .55);
+    }
+    .result-box h3 { color: #f8fafc; }
+    .result-box p { color: var(--bb-muted); }
+
+    /* Element Plus 深色适配 */
+    .el-input__wrapper,
+    .el-textarea__inner,
+    .el-select__wrapper {
+      background-color: rgba(2, 6, 23, .55);
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .22);
+      color: var(--bb-text);
+      border-radius: 10px;
+      transition: box-shadow .2s, background-color .2s;
+    }
+    .el-input__wrapper:hover,
+    .el-textarea__inner:hover,
+    .el-select__wrapper:hover {
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .36);
+    }
+    .el-input__wrapper.is-focus,
+    .el-select__wrapper.is-focused,
+    .el-textarea__inner:focus {
+      background-color: rgba(2, 6, 23, .72);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .72), 0 0 0 4px rgba(34, 211, 238, .12);
+    }
+    .el-input__inner,
+    .el-textarea__inner { color: var(--bb-text); }
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder { color: #64748b; }
+    .el-select__placeholder { color: var(--bb-text); }
+    .el-select__placeholder.is-transparent { color: #64748b; }
+    .el-select__caret, .el-input__icon { color: var(--bb-muted); }
+    .el-input__count, .el-input__count-inner { background: transparent; color: var(--bb-muted); }
+    .el-form-item__label { color: #cbd5e1; }
+    .el-form-item__content { color: var(--bb-text); }
+
+    .el-table {
+      --el-table-bg-color: transparent;
+      --el-table-tr-bg-color: transparent;
+      --el-table-header-bg-color: rgba(15, 23, 42, .62);
+      --el-table-border-color: rgba(148, 163, 184, .14);
+      --el-table-text-color: #e6edf7;
+      --el-table-header-text-color: #94a3b8;
+      --el-table-row-hover-bg-color: rgba(34, 211, 238, .07);
+      --el-table-striped-row-bg-color: transparent;
+      --el-fill-color-lighter: transparent;
+      background: transparent;
+      color: var(--bb-text);
+    }
+    .el-table th.el-table__cell,
+    .el-table td.el-table__cell {
+      background: transparent;
+      border-bottom-color: rgba(148, 163, 184, .12);
+    }
+    .el-table tr.el-table__row:hover > td.el-table__cell {
+      background: rgba(34, 211, 238, .07);
+    }
+    .el-table::before,
+    .el-table__inner-wrapper::before { display: none; background: transparent; }
+    .el-table__empty-text { color: var(--bb-muted); }
+    .el-table .el-table-fixed-column--right,
+    .el-table td.el-table-fixed-column--right {
+      background: rgba(10, 16, 30, .82) !important;
+      box-shadow: -12px 0 24px rgba(2, 6, 23, .35);
+    }
+    .el-table th.el-table-fixed-column--right {
+      background: rgba(13, 21, 38, .9) !important;
+    }
+    .el-table thead th.el-table__cell .cell { font-weight: 600; letter-spacing: .5px; }
+
+    .el-pagination {
+      --el-pagination-bg-color: rgba(15, 23, 42, .55);
+      --el-pagination-text-color: #cbd5e1;
+      --el-pagination-button-bg-color: rgba(15, 23, 42, .55);
+      --el-pagination-button-color: #cbd5e1;
+      --el-pagination-hover-color: var(--bb-cyan);
+      --el-pagination-button-disabled-bg-color: rgba(15, 23, 42, .35);
+      --el-pagination-button-disabled-color: #475569;
+      color: #cbd5e1;
+    }
+    .el-pagination.is-background .btn-prev,
+    .el-pagination.is-background .btn-next,
+    .el-pagination.is-background .el-pager li {
+      background: rgba(15, 23, 42, .6);
+      border: 1px solid rgba(148, 163, 184, .2);
+      color: #cbd5e1;
+      border-radius: 10px;
+      transition: all .2s;
+    }
+    .el-pagination.is-background .btn-prev:hover,
+    .el-pagination.is-background .btn-next:hover,
+    .el-pagination.is-background .el-pager li:hover {
+      border-color: rgba(34, 211, 238, .5);
+      color: #e2f8ff;
+      background: rgba(34, 211, 238, .1);
+    }
+    .el-pagination.is-background .el-pager li.is-active {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime));
+      border-color: transparent;
+      color: #050914;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(34, 211, 238, .3);
+    }
+    .el-pagination .btn-prev,
+    .el-pagination .btn-next,
+    .el-pagination .el-pager li {
+      background-color: rgba(15, 23, 42, .6) !important;
+      border: 1px solid rgba(148, 163, 184, .2);
+      color: #cbd5e1 !important;
+    }
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+      background-color: rgba(15, 23, 42, .35) !important;
+      color: #475569 !important;
+    }
+    .el-pagination .el-pager li.is-active {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime)) !important;
+      border-color: transparent;
+      color: #050914 !important;
+    }
+
+    .el-overlay {
+      background: rgba(2, 6, 23, .7);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .el-dialog {
+      background: linear-gradient(160deg, rgba(17, 25, 45, .94), rgba(8, 13, 26, .96));
+      border: 1px solid var(--bb-line);
+      border-radius: 20px;
+      box-shadow: 0 40px 100px rgba(2, 6, 23, .75), inset 0 1px 0 rgba(255, 255, 255, .07);
+      color: var(--bb-text);
+    }
+    .el-dialog__title { color: #f8fafc; font-weight: 600; }
+    .el-dialog__body { color: var(--bb-text); }
+    .el-dialog__headerbtn .el-dialog__close { color: #94a3b8; }
+    .el-dialog__headerbtn:hover .el-dialog__close { color: var(--bb-cyan); }
+    .el-dialog .el-form-item__label { color: #cbd5e1; }
+
+    .el-message.el-message {
+      background: rgba(15, 23, 42, .92);
+      border: 1px solid var(--bb-line);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      color: var(--bb-text);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, .6);
+    }
+    .el-message.el-message .el-message__content { color: var(--bb-text); }
+    .el-message-box {
+      background: linear-gradient(160deg, rgba(17, 25, 45, .95), rgba(8, 13, 26, .97));
+      border: 1px solid var(--bb-line);
+      border-radius: 18px;
+      box-shadow: 0 40px 100px rgba(2, 6, 23, .75);
+    }
+    .el-message-box__title { color: #f8fafc; }
+    .el-message-box__message,
+    .el-message-box__message p { color: #cbd5e1; }
+    .el-message-box__headerbtn:hover .el-message-box__close { color: var(--bb-cyan); }
+
+    .el-empty__description p { color: var(--bb-muted); }
+    .el-tag {
+      --el-tag-bg-color: rgba(148, 163, 184, .14);
+      --el-tag-border-color: rgba(148, 163, 184, .28);
+      --el-tag-text-color: #e2e8f0;
+      background-color: rgba(148, 163, 184, .14);
+      border-color: rgba(148, 163, 184, .28);
+      color: #e2e8f0;
+      border-radius: 999px;
+    }
+    .el-tag--success {
+      --el-tag-bg-color: rgba(163, 230, 53, .14);
+      --el-tag-border-color: rgba(163, 230, 53, .32);
+      --el-tag-text-color: #d9f99d;
+      color: #d9f99d;
+    }
+    .el-tag--warning {
+      --el-tag-bg-color: rgba(251, 191, 36, .14);
+      --el-tag-border-color: rgba(251, 191, 36, .32);
+      --el-tag-text-color: #fde68a;
+      color: #fde68a;
+    }
+    .el-tag--primary {
+      --el-tag-bg-color: rgba(34, 211, 238, .14);
+      --el-tag-border-color: rgba(34, 211, 238, .34);
+      --el-tag-text-color: #a5f3fc;
+      color: #a5f3fc;
+    }
+    .el-carousel__indicator .el-carousel__button {
+      background: rgba(226, 237, 247, .6);
+      height: 4px;
+      border-radius: 999px;
+      opacity: 1;
+    }
+    .el-carousel__indicator.is-active .el-carousel__button {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime));
+      width: 26px;
+    }
+    .el-loading-mask { background: rgba(5, 9, 20, .55); backdrop-filter: blur(2px); }
+    .el-loading-spinner .path { stroke: var(--bb-cyan); }
+
+    .el-popper.is-light,
+    .el-select__popper.el-popper,
+    .el-select-dropdown {
+      background: rgba(15, 23, 42, .95);
+      border: 1px solid var(--bb-line);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, .7);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    .el-popper.is-light .el-popper__arrow::before {
+      background: rgba(15, 23, 42, .95);
+      border-color: var(--bb-line);
+    }
+    .el-select-dropdown__item { color: #cbd5e1; }
+    .el-select-dropdown__item.is-hovering {
+      background: rgba(34, 211, 238, .1);
+      color: #e2f8ff;
+    }
+    .el-select-dropdown__item.is-selected { color: var(--bb-cyan); font-weight: 600; }
+
+    .el-button { border-radius: 10px; }
+    .el-button:not(.el-button--primary):not(.is-link):not(.is-text) {
+      --el-button-bg-color: rgba(148, 163, 184, .08);
+      --el-button-text-color: #cbd5e1;
+      --el-button-border-color: rgba(148, 163, 184, .26);
+      --el-button-hover-bg-color: rgba(148, 163, 184, .16);
+      --el-button-hover-text-color: #ffffff;
+      --el-button-hover-border-color: rgba(34, 211, 238, .45);
+      --el-button-active-bg-color: rgba(148, 163, 184, .2);
+      --el-button-active-border-color: rgba(34, 211, 238, .5);
+    }
+    .el-button--primary {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime));
+      border-color: transparent;
+      color: #050914;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, .22);
+      transition: filter .2s, box-shadow .2s, transform .2s;
+    }
+    .el-button--primary:hover {
+      background: linear-gradient(92deg, #38e0f7, #b6f04a);
+      border-color: transparent;
+      color: #050914;
+      filter: brightness(1.06);
+      box-shadow: 0 10px 30px rgba(34, 211, 238, .34);
+    }
+    .el-button--primary.is-disabled,
+    .el-button--primary.is-disabled:hover,
+    .el-button--primary.is-disabled:focus {
+      background: rgba(148, 163, 184, .16);
+      border-color: transparent;
+      color: #64748b;
+      box-shadow: none;
+    }
+    .el-button.is-link,
+    .el-button.is-text {
+      background: transparent;
+      border-color: transparent;
+      color: var(--bb-cyan);
+      box-shadow: none;
+    }
+    .el-button.is-link:hover,
+    .el-button.is-text:hover {
+      background: transparent;
+      border-color: transparent;
+      color: #67e8f9;
+      box-shadow: none;
+    }
+    .el-button.is-plain {
+      background: rgba(148, 163, 184, .10) !important;
+      border-color: rgba(148, 163, 184, .28) !important;
+      color: #cbd5e1 !important;
+    }
+    .el-button.is-plain:hover {
+      background: rgba(34, 211, 238, .12) !important;
+      border-color: rgba(34, 211, 238, .45) !important;
+      color: #e2f8ff !important;
+    }
+    .el-switch.is-checked .el-switch__core {
+      background: linear-gradient(92deg, var(--bb-cyan), var(--bb-lime)) !important;
+      border-color: transparent !important;
+    }
+    .el-switch__core {
+      background: rgba(71, 85, 105, .7);
+      border-color: rgba(148, 163, 184, .25);
+    }
+
+    /* 响应式 */
+    @media (max-width: 640px) {
+      .bb-orb { filter: blur(64px); opacity: .4; }
+      .bb-orb--cyan, .bb-orb--pink { width: 340px; height: 340px; }
+      .bb-orb--lime { width: 380px; height: 380px; }
+      .bb-grid { background-size: 40px 40px; }
+      .panel { padding: 16px; border-radius: 18px; }
+      .panel .toolbar { flex-wrap: wrap; gap: 10px; }
+      .profile-card { padding: 20px; gap: 14px; }
+      .big-avatar { width: 60px; height: 60px; font-size: 24px; }
+      .el-dialog { width: auto; max-width: calc(100vw - 28px); margin-left: auto; margin-right: auto; }
+      .el-message-box { max-width: calc(100vw - 32px); }
+      .el-message { max-width: calc(100vw - 32px); }
+      .hero { border-radius: 18px; }
+      .hero .el-carousel { border-radius: 17px; }
+    }
+
+    /* ===== 自适应布局 ===== */
+    .topbar { display: block; padding: 0; }
+    .topbar-inner {
+      max-width: 1680px; margin: 0 auto;
+      padding: 14px clamp(16px, 3vw, 40px);
+      display: flex; align-items: center; gap: 28px;
+    }
+    .container {
+      width: 100%; max-width: 1680px;
+      padding: 28px clamp(18px, 3vw, 40px) 60px;
+    }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .hero .el-carousel__container { height: clamp(220px, 24vw, 420px) !important; }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+      .nav { order: 3; flex: 0 0 100%; width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+      .nav button { flex: 0 0 auto; white-space: nowrap; }
+      .hero img { object-position: left center; }
+      .container { padding: 18px 14px 40px; }
+      .grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+      .filters .el-input, .filters .el-select { width: 100%; }
+      .filters .el-button { flex: 1; min-width: 96px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bb-ambient" aria-hidden="true"><i class="bb-orb bb-orb--cyan"></i><i class="bb-orb bb-orb--pink"></i><i class="bb-orb bb-orb--lime"></i><i class="bb-grid"></i></div>
+<div id="app" v-cloak>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" @click="tab = 'home'">数码潮玩盲盒</div>
+      <nav class="nav">
+        <button :class="{ active: tab === 'home' }" @click="tab = 'home'">首页</button>
+        <button :class="{ active: tab === 'cabinet' }" @click="switchTab('cabinet')">我的盒柜</button>
+        <button :class="{ active: tab === 'orders' }" @click="switchTab('orders')">我的订单</button>
+        <button :class="{ active: tab === 'profile' }" @click="tab = 'profile'">我的</button>
+      </nav>
+      <div class="user-area">
+        <template v-if="user">
+          <div class="avatar">{{ avatarText }}</div>
+          <span style="font-size: 14px; color: #cbd5e1;">{{ user.nickname || user.username }}</span>
+          <el-button text style="color: #94a3b8;" @click="logout">退出</el-button>
+        </template>
+        <el-button v-else type="primary" round @click="loginVisible = true">登录 / 注册</el-button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 首页 -->
+    <section v-show="tab === 'home'">
+      <div class="hero">
+        <el-carousel :interval="4500" arrow="hover">
+          <el-carousel-item v-for="banner in banners" :key="banner.id">
+            <img :src="banner.imageUrl" :alt="banner.title">
+          </el-carousel-item>
+        </el-carousel>
+      </div>
+
+      <div class="section-title">
+        <h2>全部盲盒</h2>
+        <span>共 {{ total }} 款潮玩，隐藏款等你发现</span>
+      </div>
+
+      <div class="filters">
+        <el-input v-model="query.keyword" placeholder="搜索盲盒名称" clearable @keyup.enter="searchBoxes"></el-input>
+        <el-select v-model="query.series" placeholder="全部系列" clearable @change="searchBoxes">
+          <el-option v-for="series in seriesList" :key="series" :label="series" :value="series"></el-option>
+        </el-select>
+        <el-button type="primary" @click="searchBoxes">搜索</el-button>
+        <el-button @click="resetSearch">重置</el-button>
+      </div>
+
+      <div class="grid" v-loading="boxLoading">
+        <div class="box-card" v-for="box in boxes" :key="box.id">
+          <img :src="box.coverImg" :alt="box.boxName">
+          <div class="box-info">
+            <div class="series">{{ box.series || '数码潮玩' }}</div>
+            <h3>{{ box.boxName }}</h3>
+            <p class="desc">{{ box.description }}</p>
+            <div class="price-row">
+              <span class="price">¥{{ box.price }}</span>
+              <span class="stock">库存 {{ box.stock }}</span>
+            </div>
+            <el-button type="primary" style="width: 100%;" :disabled="box.stock <= 0" @click="drawBox(box)">
+              {{ box.stock > 0 ? '立即抽盒' : '已售罄' }}
+            </el-button>
+          </div>
+        </div>
+      </div>
+      <el-empty v-if="!boxLoading && boxes.length === 0" description="暂无符合条件的盲盒"></el-empty>
+
+      <div class="pager">
+        <el-pagination background layout="prev, pager, next" :total="total"
+                       :page-size="query.size" v-model:current-page="query.page"
+                       @current-change="loadBoxes"></el-pagination>
+      </div>
+    </section>
+
+    <!-- 我的盒柜 -->
+    <section v-show="tab === 'cabinet'">
+      <div class="section-title">
+        <h2>我的盒柜</h2>
+        <span>勾选「在盒柜」中的潮玩申请发货</span>
+      </div>
+      <div class="panel" v-if="user">
+        <div class="toolbar">
+          <h3>抽盒记录</h3>
+          <el-button type="primary" :disabled="selectedRecords.length === 0" @click="openShipDialog">
+            申请发货（{{ selectedRecords.length }}）
+          </el-button>
+        </div>
+        <el-table :data="records" stripe @selection-change="handleSelectionChange" empty-text="盒柜还是空的，去抽一个吧">
+          <el-table-column type="selection" width="46" :selectable="recordSelectable"></el-table-column>
+          <el-table-column label="盲盒" min-width="200">
+            <template #default="{ row }">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <img :src="row.coverImg" style="width: 46px; height: 46px; border-radius: 8px; object-fit: cover;">
+                <span>{{ row.boxName }}</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="price" label="价格" width="100">
+            <template #default="{ row }">¥{{ row.price }}</template>
+          </el-table-column>
+          <el-table-column label="状态" width="120">
+            <template #default="{ row }">
+              <el-tag :type="recordTagType(row.status)">{{ recordStatusText(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="抽盒时间" width="180">
+            <template #default="{ row }">{{ formatTime(row.drawTime) }}</template>
+          </el-table-column>
+        </el-table>
+        <div class="pager">
+          <el-pagination background layout="prev, pager, next" :total="recordTotal"
+                         :page-size="recordQuery.size" v-model:current-page="recordQuery.page"
+                         @current-change="loadRecords"></el-pagination>
+        </div>
+      </div>
+      <div class="panel empty-login" v-else>
+        <p>登录后即可查看你的盒柜</p>
+        <el-button type="primary" @click="loginVisible = true">去登录</el-button>
+      </div>
+    </section>
+
+    <!-- 我的订单 -->
+    <section v-show="tab === 'orders'">
+      <div class="section-title">
+        <h2>我的订单</h2>
+        <span>申请发货后可在管理端发货，收到货后确认收货</span>
+      </div>
+      <div class="panel" v-if="user">
+        <el-table :data="orders" stripe empty-text="暂无订单">
+          <el-table-column prop="orderNo" label="订单号" min-width="200"></el-table-column>
+          <el-table-column label="金额" width="110">
+            <template #default="{ row }">¥{{ row.totalAmount }}</template>
+          </el-table-column>
+          <el-table-column label="状态" width="110">
+            <template #default="{ row }">
+              <el-tag :type="orderTagType(row.status)">{{ orderStatusText(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="receiverName" label="收货人" width="100"></el-table-column>
+          <el-table-column prop="receiverPhone" label="手机号" width="130"></el-table-column>
+          <el-table-column prop="receiverAddress" label="收货地址" min-width="200" show-overflow-tooltip></el-table-column>
+          <el-table-column label="下单时间" width="180">
+            <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+          </el-table-column>
+          <el-table-column label="操作" width="120" fixed="right">
+            <template #default="{ row }">
+              <el-button v-if="row.status === 1" type="primary" link @click="confirmOrder(row)">确认收货</el-button>
+              <span v-else style="color: #94a3b8;">-</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="pager">
+          <el-pagination background layout="prev, pager, next" :total="orderTotal"
+                         :page-size="orderQuery.size" v-model:current-page="orderQuery.page"
+                         @current-change="loadOrders"></el-pagination>
+        </div>
+      </div>
+      <div class="panel empty-login" v-else>
+        <p>登录后即可查看订单</p>
+        <el-button type="primary" @click="loginVisible = true">去登录</el-button>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section v-show="tab === 'profile'">
+      <div class="section-title">
+        <h2>我的</h2>
+        <span>个人中心与管理端入口</span>
+      </div>
+      <template v-if="user">
+        <div class="profile-card">
+          <div class="big-avatar">{{ avatarText }}</div>
+          <div>
+            <h3>{{ user.nickname || user.username }}</h3>
+            <p>账号：{{ user.username }} &nbsp;·&nbsp; 角色：{{ user.role === 'ADMIN' ? '管理员' : '普通用户' }}</p>
+            <p style="margin-top: 6px;">手机号：{{ user.phone || '未填写' }}</p>
+          </div>
+        </div>
+      </template>
+      <div class="panel empty-login" v-else style="margin-bottom: 20px;">
+        <p>登录后查看个人信息</p>
+        <el-button type="primary" @click="loginVisible = true">去登录</el-button>
+      </div>
+
+      <div class="admin-card">
+        <h3>管理端入口</h3>
+        <div class="label">管理端首页地址</div>
+        <code class="addr">{{ adminUrl }}</code>
+        <el-button type="primary" @click="openAdmin">打开管理端</el-button>
+        <el-button @click="copyAdminUrl">复制地址</el-button>
+        <p class="hint">管理端支持盲盒、轮播图、订单、用户与操作日志管理，请使用管理员账号登录。</p>
+      </div>
+
+      <el-button v-if="user" plain @click="logout">退出登录</el-button>
+    </section>
+  </main>
+
+  <!-- 登录 -->
+  <el-dialog v-model="loginVisible" title="登录" width="420px" :close-on-click-modal="false">
+    <el-form :model="loginForm" label-width="72px">
+      <el-form-item label="用户名">
+        <el-input v-model="loginForm.username" placeholder="请输入用户名" @keyup.enter="doLogin"></el-input>
+      </el-form-item>
+      <el-form-item label="密码">
+        <el-input v-model="loginForm.password" type="password" show-password placeholder="请输入密码" @keyup.enter="doLogin"></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button text type="primary" @click="openRegister">没有账号？去注册</el-button>
+      <el-button type="primary" :loading="loginLoading" @click="doLogin">登录</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 注册 -->
+  <el-dialog v-model="registerVisible" title="注册新账号" width="440px" :close-on-click-modal="false">
+    <el-form :model="registerForm" label-width="72px">
+      <el-form-item label="用户名">
+        <el-input v-model="registerForm.username" placeholder="3-20 位用户名"></el-input>
+      </el-form-item>
+      <el-form-item label="密码">
+        <el-input v-model="registerForm.password" type="password" show-password placeholder="6-20 位密码"></el-input>
+      </el-form-item>
+      <el-form-item label="昵称">
+        <el-input v-model="registerForm.nickname" placeholder="选填"></el-input>
+      </el-form-item>
+      <el-form-item label="手机号">
+        <el-input v-model="registerForm.phone" placeholder="选填，11 位手机号"></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="registerVisible = false">取消</el-button>
+      <el-button type="primary" :loading="registerLoading" @click="doRegister">注册</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 申请发货 -->
+  <el-dialog v-model="shipVisible" title="申请发货" width="500px" :close-on-click-modal="false">
+    <el-form :model="shipForm" label-width="90px">
+      <el-form-item label="发货记录">
+        <span>{{ selectedRecords.length }} 件，合计 ¥{{ shipTotal }}</span>
+      </el-form-item>
+      <el-form-item label="收货人">
+        <el-input v-model="shipForm.receiverName" placeholder="请输入收货人姓名"></el-input>
+      </el-form-item>
+      <el-form-item label="手机号">
+        <el-input v-model="shipForm.receiverPhone" placeholder="请输入 11 位手机号"></el-input>
+      </el-form-item>
+      <el-form-item label="收货地址">
+        <el-input v-model="shipForm.receiverAddress" type="textarea" :rows="3" placeholder="请输入详细收货地址"></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="shipVisible = false">取消</el-button>
+      <el-button type="primary" :loading="shipLoading" @click="submitShip">提交申请</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 抽盒结果 -->
+  <el-dialog v-model="resultVisible" title="抽盒成功" width="420px" center>
+    <div class="result-box">
+      <img :src="result.coverImg" :alt="result.boxName">
+      <h3>{{ result.boxName }}</h3>
+      <p>已放入你的盒柜，可申请发货</p>
+    </div>
+    <template #footer>
+      <el-button @click="resultVisible = false">继续逛逛</el-button>
+      <el-button type="primary" @click="goCabinet">查看盒柜</el-button>
+    </template>
+  </el-dialog>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/element-plus.full.min.js"></script>
+<script src="/lib/element-plus.zh-cn.min.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+  const { createApp } = Vue;
+
+  createApp({
+    data() {
+      return {
+        tab: 'home',
+        banners: [],
+        boxes: [],
+        total: 0,
+        boxLoading: false,
+        seriesList: ['赛博朋克', '太空探索', '像素游戏', '机械萌宠', '深海秘境', '国潮机甲', '电子精灵', '未来都市'],
+        query: { page: 1, size: 8, keyword: '', series: '' },
+        user: Auth.user(),
+        loginVisible: false,
+        registerVisible: false,
+        loginLoading: false,
+        registerLoading: false,
+        loginForm: { username: '', password: '' },
+        registerForm: { username: '', password: '', nickname: '', phone: '' },
+        records: [],
+        recordTotal: 0,
+        recordQuery: { page: 1, size: 10 },
+        selectedRecords: [],
+        orders: [],
+        orderTotal: 0,
+        orderQuery: { page: 1, size: 10 },
+        shipVisible: false,
+        shipLoading: false,
+        shipForm: { receiverName: '', receiverPhone: '', receiverAddress: '' },
+        resultVisible: false,
+        result: {},
+        adminUrl: AdminHomeUrl
+      };
+    },
+    computed: {
+      avatarText() {
+        if (!this.user) return '?';
+        return (this.user.nickname || this.user.username || '?').slice(0, 1).toUpperCase();
+      },
+      shipTotal() {
+        return this.selectedRecords.reduce((sum, item) => sum + Number(item.price || 0), 0).toFixed(2);
+      }
+    },
+    mounted() {
+      this.loadBanners();
+      this.loadBoxes();
+      if (this.user) {
+        this.loadRecords();
+        this.loadOrders();
+      }
+      window.addEventListener('bb:unauthorized', () => {
+        this.user = null;
+        this.records = [];
+        this.orders = [];
+      });
+    },
+    methods: {
+      formatTime,
+      async loadBanners() {
+        try {
+          this.banners = await api.get('/api/banners');
+        } catch (e) {
+          this.banners = [];
+        }
+      },
+      async loadBoxes() {
+        this.boxLoading = true;
+        try {
+          const data = await api.get('/api/boxes', { params: this.query });
+          this.boxes = data.records || [];
+          this.total = data.total || 0;
+        } catch (e) {
+          this.boxes = [];
+        } finally {
+          this.boxLoading = false;
+        }
+      },
+      searchBoxes() {
+        this.query.page = 1;
+        this.loadBoxes();
+      },
+      resetSearch() {
+        this.query.keyword = '';
+        this.query.series = '';
+        this.searchBoxes();
+      },
+      switchTab(name) {
+        this.tab = name;
+        if (!this.user) {
+          this.loginVisible = true;
+          return;
+        }
+        if (name === 'cabinet') this.loadRecords();
+        if (name === 'orders') this.loadOrders();
+      },
+      ensureLogin() {
+        if (this.user) return true;
+        ElementPlus.ElMessage.warning('请先登录');
+        this.loginVisible = true;
+        return false;
+      },
+      async drawBox(box) {
+        if (!this.ensureLogin()) return;
+        try {
+          await this.$confirm(`确定花费 ¥${box.price} 抽取「${box.boxName}」吗？`, '确认抽盒', {
+            confirmButtonText: '确认抽取',
+            cancelButtonText: '再想想',
+            type: 'warning'
+          });
+        } catch (e) {
+          return;
+        }
+        try {
+          const record = await api.post('/api/draw/' + box.id);
+          this.result = record;
+          this.resultVisible = true;
+          ElementPlus.ElMessage.success('抽盒成功，已放入盒柜');
+          this.loadBoxes();
+          this.loadRecords();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        }
+      },
+      goCabinet() {
+        this.resultVisible = false;
+        this.tab = 'cabinet';
+        this.loadRecords();
+      },
+      async loadRecords() {
+        if (!this.user) return;
+        try {
+          const data = await api.get('/api/my/records', { params: this.recordQuery });
+          this.records = data.records || [];
+          this.recordTotal = data.total || 0;
+        } catch (e) {
+          this.records = [];
+        }
+      },
+      recordSelectable(row) {
+        return row.status === 0;
+      },
+      handleSelectionChange(rows) {
+        this.selectedRecords = rows;
+      },
+      openShipDialog() {
+        if (this.selectedRecords.length === 0) {
+          ElementPlus.ElMessage.warning('请先勾选要发货的盒柜记录');
+          return;
+        }
+        this.shipForm = {
+          receiverName: this.user.nickname || this.user.username || '',
+          receiverPhone: this.user.phone || '',
+          receiverAddress: ''
+        };
+        this.shipVisible = true;
+      },
+      async submitShip() {
+        if (!this.shipForm.receiverName || !this.shipForm.receiverPhone || !this.shipForm.receiverAddress) {
+          ElementPlus.ElMessage.warning('请完整填写收货信息');
+          return;
+        }
+        if (!/^1[3-9]\d{9}$/.test(this.shipForm.receiverPhone)) {
+          ElementPlus.ElMessage.warning('手机号格式不正确');
+          return;
+        }
+        this.shipLoading = true;
+        try {
+          await api.post('/api/my/records/ship', {
+            recordIds: this.selectedRecords.map(item => item.id),
+            receiverName: this.shipForm.receiverName,
+            receiverPhone: this.shipForm.receiverPhone,
+            receiverAddress: this.shipForm.receiverAddress
+          });
+          ElementPlus.ElMessage.success('发货申请已提交，等待管理员发货');
+          this.shipVisible = false;
+          this.selectedRecords = [];
+          this.loadRecords();
+          this.loadOrders();
+          this.tab = 'orders';
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.shipLoading = false;
+        }
+      },
+      async loadOrders() {
+        if (!this.user) return;
+        try {
+          const data = await api.get('/api/my/orders', { params: this.orderQuery });
+          this.orders = data.records || [];
+          this.orderTotal = data.total || 0;
+        } catch (e) {
+          this.orders = [];
+        }
+      },
+      async confirmOrder(order) {
+        try {
+          await this.$confirm('确认已收到该订单的潮玩吗？', '确认收货', { type: 'info' });
+        } catch (e) {
+          return;
+        }
+        try {
+          await api.put('/api/my/orders/' + order.id + '/confirm');
+          ElementPlus.ElMessage.success('已确认收货');
+          this.loadOrders();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        }
+      },
+      async doLogin() {
+        if (!this.loginForm.username || !this.loginForm.password) {
+          ElementPlus.ElMessage.warning('请输入用户名和密码');
+          return;
+        }
+        this.loginLoading = true;
+        try {
+          const data = await api.post('/api/auth/login', this.loginForm);
+          Auth.save(data);
+          this.user = data.user;
+          this.loginVisible = false;
+          ElementPlus.ElMessage.success('登录成功');
+          this.loadRecords();
+          this.loadOrders();
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.loginLoading = false;
+        }
+      },
+      openRegister() {
+        this.loginVisible = false;
+        this.registerForm.username = this.loginForm.username;
+        this.registerVisible = true;
+      },
+      async doRegister() {
+        if (!this.registerForm.username || !this.registerForm.password) {
+          ElementPlus.ElMessage.warning('请输入用户名和密码');
+          return;
+        }
+        this.registerLoading = true;
+        try {
+          await api.post('/api/auth/register', this.registerForm);
+          ElementPlus.ElMessage.success('注册成功，请登录');
+          this.registerVisible = false;
+          this.loginForm.username = this.registerForm.username;
+          this.loginForm.password = '';
+          this.loginVisible = true;
+        } catch (e) {
+          // 错误提示已由拦截器处理
+        } finally {
+          this.registerLoading = false;
+        }
+      },
+      async logout() {
+        try {
+          await api.post('/api/auth/logout');
+        } catch (e) {
+          // 忽略退出接口异常
+        }
+        Auth.clear();
+        this.user = null;
+        this.records = [];
+        this.orders = [];
+        this.selectedRecords = [];
+        this.tab = 'home';
+        ElementPlus.ElMessage.success('已退出登录');
+      },
+      openAdmin() {
+        window.open(this.adminUrl, '_blank');
+      },
+      async copyAdminUrl() {
+        try {
+          await navigator.clipboard.writeText(this.adminUrl);
+          ElementPlus.ElMessage.success('管理端地址已复制');
+        } catch (e) {
+          const input = document.createElement('textarea');
+          input.value = this.adminUrl;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+          ElementPlus.ElMessage.success('管理端地址已复制');
+        }
+      },
+      recordStatusText(status) {
+        return { 0: '在盒柜', 1: '待发货', 2: '已发货' }[status] || '未知';
+      },
+      recordTagType(status) {
+        return { 0: 'success', 1: 'warning', 2: 'info' }[status] || 'info';
+      },
+      orderStatusText(status) {
+        return { 0: '待发货', 1: '已发货', 2: '已完成', 3: '已取消' }[status] || '未知';
+      },
+      orderTagType(status) {
+        return { 0: 'warning', 1: 'primary', 2: 'success', 3: 'info' }[status] || 'info';
+      }
+    }
+  }).use(ElementPlus, { locale: ElementPlusLocaleZhCn }).mount('#app');
+</script>
+</body>
+</html>
